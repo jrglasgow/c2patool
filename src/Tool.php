@@ -168,60 +168,48 @@ class Tool implements LoggerAwareInterface {
   }
 
   /**
-   * Create the Process object from the command and modify the environment
-   * variables, if needed.
+   * Create the Process object from the command arguments.
    *
-   * @param $command
+   * Commands must be provided as an argument array. String commands are not
+   * accepted so that command arguments are never interpreted by a shell.
+   *
+   * @param array $command
+   *   The command and arguments to execute.
    *
    * @return \Symfony\Component\Process\Process
    */
-  protected function createProcess($command): Process {
-    if (is_array($command)) {
-      // the best option is to have the command as arguments so Process can auto
-      // escape it
-      $process = new Process($command);
-    }
-    else {
-      // a string needs to be interpreted as an already formed command which has
-      // already been escaped
-      $process = Process::fromShellCommandline($command, null, $this->environment);
-    }
-
-    return $process;
+  protected function createProcess(array $command): Process {
+    return new Process($command);
   }
 
   /**
    * Executes a command with the binary executable.
    *
-   * @param $command
+   * The command must be supplied as an array of arguments. This intentionally
+   * prevents shell command strings from being executed.
+   *
+   * @param array $command
+   *   Arguments to pass to the c2patool executable.
    * @param int $timeout
    * @param string $default the output to return if the excuted process didn't
    *                        return any output.
    *
    * @return string
    */
-  public function executeCommand($command, $timeout = 60, $default = 'COULD NOT EXECUTE'): string {
-    // test to make sure the binary exists and is executable
-    if (is_string($command)) {
-      trigger_error(
-        'Passing $command as a string is deprecated, user an array of arguments',
-        E_USER_DEPRECATED
-      );
-      $command = $this->binary . ' ' . $command;
-    }
-    else if (is_array($command)) {
-      array_unshift($command, $this->binary);
-    }
+  public function executeCommand(array $command, int $timeout = 60, string $default = 'COULD NOT EXECUTE'): string {
+    array_unshift($command, $this->binary);
     if (isset($this->binary) && file_exists($this->binary) && is_executable($this->binary)) {
       $process = $this->createProcess($command);
       $process->setTimeout($timeout);
-      $commandline = $process->getCommandLine();
-      error_log($commandline);
-      $this->logger->info(sprintf('C2paTool\Tool executes command %s', $process->getCommandLine()));
+      $this->logger->info('C2paTool\Tool executes c2patool command.');
       $process->run(NULL, ['TEST_ENV'=>'this is only a test - still']);
 
       if ( ! $process->isSuccessful()) {
-        throw new RuntimeException(sprintf('Command failed: %s, exitcode %s - ', $process->getErrorOutput(), $process->getExitCode(), $command));
+        throw new RuntimeException(sprintf(
+          'Command failed: %s, exitcode %s',
+          $process->getErrorOutput(),
+          $process->getExitCode()
+        ));
       }
 
       $output = $process->getOutput();
@@ -235,7 +223,7 @@ class Tool implements LoggerAwareInterface {
     }
     else {
       $this->logger->error('Command `@command` could not be run as there was a problem with the executable. <pre>@checks</pre>', [
-        '@command' => $command = $this->binary . ' ' . $command,
+        '@command' => $this->binary,
         '@checks' => print_r([
           'isset(\''. $this->binary . '\')' => isset($this->binary),
           'file_exists(\''. $this->binary . '\')' => file_exists($this->binary),
@@ -252,7 +240,7 @@ class Tool implements LoggerAwareInterface {
    *
    * @param $sourceFile
    * @param null $associative force to return an associative array
- *
+   *
    * @return false|mixed
    *
    */
@@ -261,7 +249,7 @@ class Tool implements LoggerAwareInterface {
       return FALSE;
     }
     try {
-      $result = $this->executeCommand($sourceFile);
+      $result = $this->executeCommand([$sourceFile]);
     }
     catch (RuntimeException $e) {
       $this->logger->debug($e->getMessage() . ': ' . $sourceFile);
