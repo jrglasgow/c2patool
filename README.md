@@ -5,7 +5,7 @@ This is a PHP wrapper for the [c2patool command line binary](https://github.com/
 # Usage
 
 ## The Tool class
-The tool class is the actual wrapper would the c2patool excutable. This Class will pass commands off to the exceutable and return any output.
+The tool class is the actual wrapper for the c2patool executable. This Class will pass commands off to the executable and return any output.
 
 ### Creating the Tool
 ```
@@ -17,7 +17,7 @@ $tool->setBinary('/path/to/bin/c2patool');
 ```
 
 ## The Signer class
-The Signer class will handle all things certificate and will sign the media asset manifests.
+The Signer class will handle all things with the certificate and will sign the media asset manifests.
 
 ### Validating the cert can be used for Content Authenticity
 You can validate that the certificate can be used for Content Credential signing by passing the certificate/key locations into the Signer::validateCert() method. If you pass in a stdClass object information about the certificate will be placed in the object for later use. Certificate MUST follow the specification in the [Content Authenticity Initiative documentation for Signing Manifests](https://opensource.contentauthenticity.org/docs/manifest/signing-manifests/#certificates).
@@ -25,7 +25,7 @@ You can validate that the certificate can be used for Content Credential signing
 ```
 $is_valid = \Jrglasgow\c2patool\Signer::validateCert($cert_file_path, $key_file_path, $cert_file);
 ```
-If `$cert_file_path = 'ENVIRONMENT_VARIABLE';` and `$key_file_path = ''ENVIRONMENT_VARIABLE';` then instead of looking for the key and cert files on the file shystem the environment variables C2PA_PRIVATE_KEY and C2PA_SIGN_CERT variables will be used instead as [allowed in the c2patool documentation](https://github.com/contentauth/c2patool/blob/main/docs/x_509.md).
+If `$cert_file_path = 'ENVIRONMENT_VARIABLE';` and `$key_file_path = 'ENVIRONMENT_VARIABLE';` then instead of looking for the key and cert files on the file system the environment variables C2PA_PRIVATE_KEY and C2PA_SIGN_CERT variables will be used instead as [allowed in the c2patool documentation](https://github.com/contentauth/c2patool/blob/main/docs/x_509.md).
 
 
 ### Creating a new Signer
