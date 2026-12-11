@@ -261,7 +261,7 @@ class Tool implements LoggerAwareInterface {
       return FALSE;
     }
     try {
-      $result = $this->executeCommand($sourceFile);
+      $result = $this->executeCommand([$sourceFile]);
     }
     catch (RuntimeException $e) {
       $this->logger->debug($e->getMessage() . ': ' . $sourceFile);
