@@ -1,6 +1,29 @@
 # C2PATool
-# Introduction
-This is a PHP wrapper for the [c2patool command line binary](https://github.com/contentauth/c2patool) provided by the [Content Authenticity Initiative](https://contentauthenticity.org/). The intent is to make it easier to add signed manifests to media assets as well as reading/validating those signed manifests.
+
+PHP wrapper for the [c2patool command line binary](https://github.com/contentauth/c2patool) provided by the [Content Authenticity Initiative](https://contentauthenticity.org/). The intent is to make it easier to add signed manifests to media assets as well as reading/validating those signed manifests.
+
+## Optional c2pa PHP extension (0.7+)
+
+When the [`c2pa` PHP extension](https://github.com/jrglasgow/c2pa-php) is loaded (`extension_loaded('c2pa')`), applications can prefer in-process `\C2PA\Signer` / `\C2PA\Reader`. **CLI c2patool remains the hard fallback** when the extension is missing — 1.x-style CLI usage is unchanged.
+
+```php
+use Jrglasgow\C2paTool\Extension;
+use Jrglasgow\C2paTool\SignerFactory;
+use Jrglasgow\C2paTool\Signers;
+use Jrglasgow\C2paTool\Readers;
+
+if (Extension::isAvailable()) {
+  $signer = SignerFactory::createLocal('/path/cert.pem', '/path/key.pem', algorithm: 'es256');
+} else {
+  $tool = SignerFactory::createTool($logger);
+  $signer = SignerFactory::createLocal('/path/cert.pem', '/path/key.pem', tool: $tool);
+}
+
+Signers::sign($signer, $src, $dst, $manifest, $parent);
+$json = Readers::read($path, $tool); // $tool required only for CLI fallback
+```
+
+`Signer` implements `Jrglasgow\C2paTool\Contracts\SignerInterface`. Drupal modules may still construct their own `\C2PA\Signer` subclasses (e.g. KMS) and pass them through `Signers::sign()`.
 
 # Usage
 

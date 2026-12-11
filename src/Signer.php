@@ -2,6 +2,7 @@
 
 namespace Jrglasgow\C2paTool;
 
+use Jrglasgow\C2paTool\Contracts\SignerInterface;
 use Jrglasgow\C2paTool\Exceptions\CertificateValidationException;
 use phpseclib3\Crypt\EC\Formats\Keys\Common as CommonKeys;
 use phpseclib3\Crypt\PublicKeyLoader;
@@ -9,9 +10,12 @@ use phpseclib3\File\X509;
 use stdClass;
 
 /**
- * Will sign and embed a manifest.
+ * Will sign and embed a manifest via the c2patool CLI.
+ *
+ * This remains the mandatory fallback when the c2pa PHP extension is not
+ * loaded. See Extension::isAvailable() and SignerFactory.
  */
-class Signer {
+class Signer implements SignerInterface {
   use CommonKeys;
   /**
    * list of supported mime types - since there isn't a one-to-one, or a
@@ -143,7 +147,7 @@ class Signer {
    *
    * @throws \Jrglasgow\C2paTool\Exceptions\CertificateValidationException
    */
-  public function __construct(Tool $tool, string $cert_file_path, string $key_file_path, \stdClass $certDetails = NULL) {
+  public function __construct(Tool $tool, string $cert_file_path, string $key_file_path, ?\stdClass $certDetails = NULL) {
     $this->tool = $tool;
 
 
@@ -167,11 +171,12 @@ class Signer {
    * @param string $source_file The source file path
    * @param string $destination_file The output path for the resulting signed media file
    * @param string|array $manifest The manifest which can be turned into JSON (or one that is already JSON)
-   * @param string $parent_file The parent file that the source was derived from
+   * @param string|null $parent_file The parent file that the source was derived from
    *
-   * @return true
+   * @return bool
    */
-  public function sign(string $source_file, string $destination_file, string|array $manifest, string $parent_file = ''): bool {
+  public function sign(string $source_file, string $destination_file, string|array $manifest, ?string $parent_file = NULL): bool {
+    $parent_file = $parent_file ?? '';
     if ($this->cannotSign) {
       return $this->cannotSign;
     }
